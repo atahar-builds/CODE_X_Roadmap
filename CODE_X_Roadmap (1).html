@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODE_X — LLM Build Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #0c1120;
+    --surface2: #111827;
+    --border: #1e293b;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --bright: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 0 60px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(0,229,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.25);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .badge::before { content: '◆'; font-size: 8px; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(48px, 8vw, 88px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--bright);
+    margin-bottom: 8px;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    margin: 20px 0 32px;
+    max-width: 640px;
+    font-weight: 300;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hero-meta-item .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .hero-meta-item .value {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 700;
+    color: var(--bright);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--bright);
+    margin-bottom: 10px;
+  }
+
+  .section-intro {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 40px;
+    max-width: 680px;
+  }
+
+  /* PILLARS */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 32px;
+  }
+
+  .pillar {
+    background: var(--surface);
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .pillar:hover { transform: translateY(-3px); }
+
+  .pillar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .pillar.compute::before { background: var(--accent); }
+  .pillar.data::before { background: var(--accent2); }
+  .pillar.arch::before { background: var(--accent3); }
+
+  .pillar-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+
+  .pillar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--bright);
+    margin-bottom: 12px;
+  }
+
+  .pillar p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  .pillar-truth {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid var(--accent3);
+    font-size: 12px;
+    color: var(--accent3);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* TEAM CARDS */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+  }
+
+  .team-card:hover { border-color: rgba(0,229,255,0.3); }
+
+  .member-id {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .member-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--bright);
+    margin-bottom: 6px;
+  }
+
+  .member-focus {
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .member-tasks {
+    list-style: none;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .member-tasks li::before {
+    content: '→ ';
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .resource-links {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .resource-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent2);
+    text-decoration: none;
+    padding: 5px 8px;
+    background: rgba(124,58,237,0.07);
+    border: 1px solid rgba(124,58,237,0.15);
+    transition: all 0.2s;
+  }
+
+  .resource-link:hover {
+    background: rgba(124,58,237,0.15);
+    color: var(--bright);
+  }
+
+  .resource-link::before { content: '⬡'; font-size: 9px; }
+
+  /* SPRINT TABLE */
+  .sprint-week {
+    margin-bottom: 32px;
+    border: 1px solid var(--border);
+  }
+
+  .sprint-header {
+    background: var(--surface2);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sprint-week-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--bright);
+  }
+
+  .sprint-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .sprint-tag.python { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.2); }
+  .sprint-tag.pytorch { background: rgba(239,68,68,0.1); color: var(--accent5); border: 1px solid rgba(239,68,68,0.2); }
+  .sprint-tag.model { background: rgba(124,58,237,0.1); color: #a78bfa; border: 1px solid rgba(124,58,237,0.2); }
+  .sprint-tag.training { background: rgba(245,158,11,0.1); color: var(--accent3); border: 1px solid rgba(245,158,11,0.2); }
+
+  .sprint-body {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .sprint-topics h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .topic-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  .topic-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    min-width: 20px;
+    margin-top: 2px;
+  }
+
+  /* HARDWARE TABLE */
+  .hw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 24px;
+  }
+
+  .hw-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .hw-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(30,41,59,0.5);
+    vertical-align: top;
+  }
+
+  .hw-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .hw-table tr:last-child td { border-bottom: none; }
+
+  .rec-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.1);
+    color: var(--accent4);
+    border: 1px solid rgba(16,185,129,0.25);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 7px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-left: 8px;
+  }
+
+  .cost { color: var(--accent3); font-family: 'Space Mono', monospace; font-weight: 700; }
+  .vram { color: var(--accent); font-family: 'Space Mono', monospace; }
+
+  /* PHASES */
+  .phase-block {
+    margin-bottom: 40px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phase-block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+
+  .phase-block.p1::before { background: var(--accent); }
+  .phase-block.p2::before { background: var(--accent2); }
+  .phase-block.p3::before { background: var(--accent3); }
+  .phase-block.p4::before { background: var(--accent4); }
+
+  .phase-header {
+    padding: 20px 28px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .phase-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.15;
+    color: var(--bright);
+  }
+
+  .phase-title-block h3 {
+    font-size: 20px;
+    margin-bottom: 2px;
+  }
+
+  .phase-duration {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .phase-body {
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+
+  .phase-steps h4, .phase-output h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+
+  .step-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .p1 .step-dot { background: rgba(0,229,255,0.15); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+  .p2 .step-dot { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .p3 .step-dot { background: rgba(245,158,11,0.15); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+  .p4 .step-dot { background: rgba(16,185,129,0.15); color: var(--accent4); border: 1px solid rgba(16,185,129,0.3); }
+
+  .step-content { font-size: 13px; }
+  .step-content strong { color: var(--bright); display: block; margin-bottom: 2px; font-size: 13px; }
+  .step-content span { color: var(--muted); font-size: 12px; }
+
+  .output-item {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  .output-item .out-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .output-item .out-value { color: var(--text); }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #0a0f1a;
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+
+  .code-block .comment { color: #4a5568; }
+  .code-block .keyword { color: var(--accent2); }
+  .code-block .string { color: var(--accent3); }
+  .code-block .func { color: var(--accent); }
+
+  /* FAILURE BLOCKS */
+  .failure-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 32px;
+  }
+
+  .failure-card {
+    background: var(--surface);
+    padding: 28px;
+    border-top: 3px solid var(--accent5);
+    position: relative;
+  }
+
+  .failure-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 60px;
+    font-weight: 800;
+    color: rgba(239,68,68,0.08);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .failure-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent5);
+    margin-bottom: 10px;
+  }
+
+  .failure-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  .protocol {
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.2);
+    padding: 14px;
+  }
+
+  .protocol-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent4);
+    margin-bottom: 8px;
+  }
+
+  .protocol p { font-size: 12px; color: var(--text); }
+
+  /* ARCH CARDS */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .arch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+
+  .arch-card:hover { border-color: rgba(0,229,255,0.3); }
+
+  .arch-card.recommended {
+    border-color: rgba(0,229,255,0.4);
+    background: rgba(0,229,255,0.03);
+  }
+
+  .arch-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--bright);
+    margin-bottom: 6px;
+  }
+
+  .arch-verdict {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 12px;
+  }
+
+  .arch-verdict.yes { color: var(--accent4); }
+  .arch-verdict.study { color: var(--accent3); }
+  .arch-verdict.advanced { color: var(--accent5); }
+
+  .arch-desc { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 14px; }
+
+  .arch-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid rgba(0,229,255,0.2);
+    transition: all 0.2s;
+  }
+
+  .arch-link:hover { background: rgba(0,229,255,0.08); }
+
+  /* MILESTONE TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+    margin-top: 32px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 8px; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .milestone {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .milestone::before {
+    content: '';
+    position: absolute;
+    left: -28px; top: 6px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+  }
+
+  .ms-week {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+
+  .ms-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--bright);
+    margin-bottom: 4px;
+  }
+
+  .ms-desc { font-size: 12px; color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    padding: 48px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  footer strong { color: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .pillars-grid, .failure-grid, .arch-grid { grid-template-columns: 1fr; }
+    .sprint-body, .phase-body { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: 1fr; }
+    .hero-meta { gap: 20px; }
+    h1 { font-size: 44px; }
+  }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    margin: 2px;
+    border-radius: 2px;
+  }
+
+  .tag.blue { background: rgba(0,229,255,0.08); color: var(--accent); border: 1px solid rgba(0,229,255,0.2); }
+  .tag.purple { background: rgba(124,58,237,0.08); color: #a78bfa; border: 1px solid rgba(124,58,237,0.2); }
+  .tag.yellow { background: rgba(245,158,11,0.08); color: var(--accent3); border: 1px solid rgba(245,158,11,0.2); }
+  .tag.green { background: rgba(16,185,129,0.08); color: var(--accent4); border: 1px solid rgba(16,185,129,0.2); }
+  .tag.red { background: rgba(239,68,68,0.08); color: var(--accent5); border: 1px solid rgba(239,68,68,0.2); }
+
+  .info-box {
+    background: rgba(0,229,255,0.04);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 13px;
+  }
+
+  .info-box strong { color: var(--accent); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="container">
+  <section class="hero">
+    <div class="badge">Principal AI Research — Mission Briefing</div>
+    <h1>CODE_<span>X</span></h1>
+    <p class="hero-sub">A complete, phase-based execution roadmap for 7 non-technical founders to build, train, and deploy a custom Small Language Model from zero to production.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="label">Team Size</span>
+        <span class="value">7 People</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">Total Duration</span>
+        <span class="value">~20 Weeks</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">Target Model</span>
+        <span class="value">SLM / SFT</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">Deployment</span>
+        <span class="value">Local + Cloud</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLAR 1: FUNDAMENTAL TRUTHS -->
+  <section>
+    <div class="section-tag">// 01 — Fundamental Truths</div>
+    <h2>The 3 Pillars of Every LLM</h2>
+    <p class="section-intro">Before writing a single line of code, your entire team must understand this mental model. Everything you will do for the next 20 weeks maps back to these three levers.</p>
+
+    <div class="pillars-grid">
+      <div class="pillar compute">
+        <div class="pillar-icon">⚡</div>
+        <div class="pillar-title">Compute</div>
+        <p>Training a language model is a massive matrix multiplication problem. VRAM (GPU memory) is your primary constraint. More VRAM = larger models, larger batches, faster iteration. Without sufficient compute, even perfect data and architecture produce nothing.</p>
+        <div class="pillar-truth">Strategic truth: You don't need to own compute. Rent it smartly.</div>
+      </div>
+      <div class="pillar data">
+        <div class="pillar-icon">🗄</div>
+        <div class="pillar-title">Data</div>
+        <p>Garbage in, garbage out — magnified by billions of parameters. The quality, diversity, and tokenization of your dataset defines your model's ceiling. For a fine-tuned SLM, 10,000 high-quality examples outperform 1M dirty ones. Data is your only moat.</p>
+        <div class="pillar-truth">Strategic truth: Curation beats collection. Always.</div>
+      </div>
+      <div class="pillar arch">
+        <div class="pillar-icon">🧠</div>
+        <div class="pillar-title">Architecture</div>
+        <p>The Transformer (attention mechanism) is the dominant paradigm. You don't need to invent one — you need to understand it well enough to configure it. Parameters like layer count, context window, and attention heads are your knobs. Start small, scale deliberately.</p>
+        <div class="pillar-truth">Strategic truth: Copy proven architectures. Innovate on data and fine-tuning.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLAR 2: ARCHITECTURE BLUEPRINTS -->
+  <section>
+    <div class="section-tag">// 02 — CODE_X Skeleton</div>
+    <h2>Recommended Architectures</h2>
+    <p class="section-intro">Don't build from scratch. Study these open-source models as blueprints. Your CODE_X will be a fine-tuned derivative, not a pre-trained-from-scratch model.</p>
+
+    <div class="arch-grid">
+      <div class="arch-card recommended">
+        <div class="arch-name">NanoGPT</div>
+        <div class="arch-verdict study">★ STUDY FIRST — Your Learning Blueprint</div>
+        <p class="arch-desc">Andrej Karpathy's minimal, readable GPT implementation. Under 300 lines of clean Python. This is where your team learns how transformers actually work before touching anything bigger.</p>
+        <span class="tag blue">~85M params</span> <span class="tag green">Beginner-friendly</span>
+        <br><br>
+        <a href="https://github.com/karpathy/nanoGPT" class="arch-link" target="_blank">→ github.com/karpathy/nanoGPT</a>
+      </div>
+      <div class="arch-card recommended">
+        <div class="arch-name">Mistral 7B</div>
+        <div class="arch-verdict yes">✓ RECOMMENDED — Your Base Model</div>
+        <p class="arch-desc">Apache 2.0 licensed. Best performance-per-parameter ratio for SLM use. Sliding Window Attention makes it memory-efficient. This is what you fine-tune for CODE_X's primary brain.</p>
+        <span class="tag blue">7B params</span> <span class="tag yellow">Fine-tune ready</span>
+        <br><br>
+        <a href="https://github.com/mistralai/mistral-src" class="arch-link" target="_blank">→ github.com/mistralai/mistral-src</a>
+      </div>
+      <div class="arch-card">
+        <div class="arch-name">Llama 3.2</div>
+        <div class="arch-verdict advanced">◎ ADVANCED — Study for Scale</div>
+        <p class="arch-desc">Meta's state-of-the-art open model. Llama 3.2 1B/3B variants are excellent for local deployment. Study the architecture but use Mistral 7B as your actual fine-tuning base unless you have ≥24GB VRAM per node.</p>
+        <span class="tag purple">1B–70B</span> <span class="tag red">High VRAM</span>
+        <br><br>
+        <a href="https://github.com/meta-llama/llama3" class="arch-link" target="_blank">→ github.com/meta-llama/llama3</a>
+      </div>
+    </div>
+
+    <div class="info-box" style="margin-top:24px;">
+      <strong>Decision: Pre-training vs. Fine-tuning?</strong><br>
+      For CODE_X, you will <strong>NOT pre-train from scratch</strong>. Pre-training Mistral 7B requires ~$500K–$2M in compute. Instead, you will do <strong>Supervised Fine-Tuning (SFT)</strong> using QLoRA (Quantized Low-Rank Adaptation) — a technique that lets you fine-tune a 7B parameter model on a single 24GB GPU for under $50 in cloud costs. This is the correct strategy for your team and budget.
+    </div>
+  </section>
+
+  <!-- PILLAR 3: SPRINT TO SYNTAX -->
+  <section>
+    <div class="section-tag">// 03 — Non-Coder Curriculum</div>
+    <h2>4-Week "Sprint to Syntax"</h2>
+    <p class="section-intro">No general programming theory. No algorithms courses. Only the Python and PyTorch concepts you actually need to build CODE_X — in exactly the order you need them.</p>
+
+    <!-- Week 1 -->
+    <div class="sprint-week">
+      <div class="sprint-header">
+        <div class="sprint-week-label">Week 1 — Python Survival Kit</div>
+        <span class="sprint-tag python">Python</span>
+      </div>
+      <div class="sprint-body">
+        <div class="sprint-topics">
+          <h4>Concepts to Master</h4>
+          <div class="topic-item"><span class="topic-num">01</span><span>Variables, lists, dicts, loops — only what's needed for data pipelines</span></div>
+          <div class="topic-item"><span class="topic-num">02</span><span>Functions and classes — you'll use these to build model components</span></div>
+          <div class="topic-item"><span class="topic-num">03</span><span>File I/O — reading JSON/text datasets from disk</span></div>
+          <div class="topic-item"><span class="topic-num">04</span><span>NumPy basics — arrays, shapes, matrix operations</span></div>
+          <div class="topic-item"><span class="topic-num">05</span><span>Jupyter Notebooks — your primary development environment</span></div>
+        </div>
+        <div class="sprint-topics">
+          <h4>Key Resources</h4>
+          <a href="https://cs231n.github.io/python-numpy-tutorial/" class="resource-link" target="_blank">CS231n Python + NumPy Tutorial (Stanford)</a>
+          <a href="https://www.fast.ai/posts/part2-2022.html" class="resource-link" target="_blank">fast.ai — Practical Deep Learning (free)</a>
+          <a href="https://realpython.com/python-basics/" class="resource-link" target="_blank">Real Python — Python Basics for Data Science</a>
+          <a href="https://www.kaggle.com/learn/python" class="resource-link" target="_blank">Kaggle Python Course (free, interactive)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 2 -->
+    <div class="sprint-week">
+      <div class="sprint-header">
+        <div class="sprint-week-label">Week 2 — PyTorch for AI</div>
+        <span class="sprint-tag pytorch">PyTorch</span>
+      </div>
+      <div class="sprint-body">
+        <div class="sprint-topics">
+          <h4>Concepts to Master</h4>
+          <div class="topic-item"><span class="topic-num">01</span><span>Tensors — the fundamental data structure (like NumPy arrays on GPU)</span></div>
+          <div class="topic-item"><span class="topic-num">02</span><span>Autograd — how gradients are computed automatically</span></div>
+          <div class="topic-item"><span class="topic-num">03</span><span>nn.Module — building neural network layers as Python classes</span></div>
+          <div class="topic-item"><span class="topic-num">04</span><span>DataLoader — feeding batches of data to your model efficiently</span></div>
+          <div class="topic-item"><span class="topic-num">05</span><span>Training loop — forward pass → loss → backward → optimizer step</span></div>
+        </div>
+        <div class="sprint-topics">
+          <h4>Key Resources</h4>
+          <a href="https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html" class="resource-link" target="_blank">PyTorch Official 60-Minute Blitz</a>
+          <a href="https://www.youtube.com/watch?v=VMj-3S1tku0" class="resource-link" target="_blank">Andrej Karpathy — Neural Nets: Zero to Hero (YouTube)</a>
+          <a href="https://d2l.ai/" class="resource-link" target="_blank">Dive into Deep Learning (d2l.ai) — free textbook</a>
+          <a href="https://github.com/mrdbourke/pytorch-deep-learning" class="resource-link" target="_blank">Zero to Mastery PyTorch Course (GitHub)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 3 -->
+    <div class="sprint-week">
+      <div class="sprint-header">
+        <div class="sprint-week-label">Week 3 — Transformers & Tokenization</div>
+        <span class="sprint-tag model">Architecture</span>
+      </div>
+      <div class="sprint-body">
+        <div class="sprint-topics">
+          <h4>Concepts to Master</h4>
+          <div class="topic-item"><span class="topic-num">01</span><span>Tokenization — how text becomes numbers (BPE, SentencePiece)</span></div>
+          <div class="topic-item"><span class="topic-num">02</span><span>Embeddings — converting token IDs to dense vectors</span></div>
+          <div class="topic-item"><span class="topic-num">03</span><span>Self-Attention — the core mechanism behind every LLM</span></div>
+          <div class="topic-item"><span class="topic-num">04</span><span>Transformer block — attention + feedforward + layer norm + residuals</span></div>
+          <div class="topic-item"><span class="topic-num">05</span><span>HuggingFace Transformers library — loading and using pretrained models</span></div>
+        </div>
+        <div class="sprint-topics">
+          <h4>Key Resources</h4>
+          <a href="https://jalammar.github.io/illustrated-transformer/" class="resource-link" target="_blank">The Illustrated Transformer (Jay Alammar)</a>
+          <a href="https://huggingface.co/learn/nlp-course/chapter1/1" class="resource-link" target="_blank">HuggingFace NLP Course — free, chapter 1–4</a>
+          <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" class="resource-link" target="_blank">Karpathy — Let's build GPT from scratch (YouTube)</a>
+          <a href="https://arxiv.org/abs/1706.03762" class="resource-link" target="_blank">Attention Is All You Need (original paper)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 4 -->
+    <div class="sprint-week">
+      <div class="sprint-header">
+        <div class="sprint-week-label">Week 4 — Fine-Tuning & Deployment</div>
+        <span class="sprint-tag training">Training</span>
+      </div>
+      <div class="sprint-body">
+        <div class="sprint-topics">
+          <h4>Concepts to Master</h4>
+          <div class="topic-item"><span class="topic-num">01</span><span>QLoRA — fine-tuning large models with minimal VRAM via quantization</span></div>
+          <div class="topic-item"><span class="topic-num">02</span><span>PEFT library — HuggingFace's Parameter-Efficient Fine-Tuning toolkit</span></div>
+          <div class="topic-item"><span class="topic-num">03</span><span>Dataset formatting — instruction tuning format (system/user/assistant)</span></div>
+          <div class="topic-item"><span class="topic-num">04</span><span>Evaluation — perplexity, BLEU, ROUGE, and vibe-based human evals</span></div>
+          <div class="topic-item"><span class="topic-num">05</span><span>Ollama / llama.cpp — running your model locally after training</span></div>
+        </div>
+        <div class="sprint-topics">
+          <h4>Key Resources</h4>
+          <a href="https://github.com/artidoro/qlora" class="resource-link" target="_blank">QLoRA Official GitHub + Paper</a>
+          <a href="https://huggingface.co/docs/peft/index" class="resource-link" target="_blank">HuggingFace PEFT Documentation</a>
+          <a href="https://github.com/unslothai/unsloth" class="resource-link" target="_blank">Unsloth — 2x faster fine-tuning (GitHub)</a>
+          <a href="https://github.com/ollama/ollama" class="resource-link" target="_blank">Ollama — local model deployment</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLAR 4: HARDWARE -->
+  <section>
+    <div class="section-tag">// 04 — Hardware Strategy</div>
+    <h2>Home Lab + Cloud Spec Sheet</h2>
+    <p class="section-intro">7-person collaborative setup. Rule: experiment locally, train in the cloud, serve locally. Never pay for cloud when you can test on CPU first.</p>
+
+    <table class="hw-table">
+      <thead>
+        <tr>
+          <th>Option</th>
+          <th>Hardware</th>
+          <th>VRAM</th>
+          <th>Use Case</th>
+          <th>Est. Cost</th>
+          <th>Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Local Dev</strong><br><span style="font-size:11px;color:var(--muted)">All 7 members</span></td>
+          <td>Any laptop/desktop<br><small style="color:var(--muted)">CPU-only is fine for code editing</small></td>
+          <td class="vram">N/A</td>
+          <td>Write code, preprocess data, tokenize, run inference on small models</td>
+          <td class="cost">$0</td>
+          <td><span class="tag green">Start here</span></td>
+        </tr>
+        <tr>
+          <td><strong>Shared GPU Box</strong> <span class="rec-badge">RECOMMENDED</span><br><span style="font-size:11px;color:var(--muted)">1 shared machine</span></td>
+          <td>Desktop: RTX 4090<br><small style="color:var(--muted)">or 2× RTX 3090 (24GB each)</small></td>
+          <td class="vram">24GB</td>
+          <td>QLoRA fine-tune Mistral 7B, run inference, eval. All 7 members SSH in.</td>
+          <td class="cost">$1,600–$2,200</td>
+          <td><span class="tag blue">Best local option</span></td>
+        </tr>
+        <tr>
+          <td><strong>RunPod.io</strong> <span class="rec-badge">RECOMMENDED</span><br><span style="font-size:11px;color:var(--muted)">Cloud rental</span></td>
+          <td>A100 80GB or H100 (on-demand)</td>
+          <td class="vram">80GB</td>
+          <td>Full fine-tuning runs, larger batch sizes, faster iteration on training jobs</td>
+          <td class="cost">$1.49–$3.49/hr</td>
+          <td><span class="tag yellow">Use for training runs</span></td>
+        </tr>
+        <tr>
+          <td><strong>Lambda Labs</strong><br><span style="font-size:11px;color:var(--muted)">Cloud alternative</span></td>
+          <td>A10 (24GB) or A100 cluster</td>
+          <td class="vram">24–80GB</td>
+          <td>Persistent storage, Jupyter notebooks, good for team collaboration online</td>
+          <td class="cost">$0.75–$2.20/hr</td>
+          <td><span class="tag purple">Good backup option</span></td>
+        </tr>
+        <tr>
+          <td><strong>Google Colab Pro+</strong><br><span style="font-size:11px;color:var(--muted)">Per-person cheapest</span></td>
+          <td>T4 (16GB) / A100 (40GB)</td>
+          <td class="vram">16–40GB</td>
+          <td>Individual learning, small experiments, Weeks 1–4 sprint curriculum</td>
+          <td class="cost">$12/mo per person</td>
+          <td><span class="tag green">Use during learning sprint</span></td>
+        </tr>
+        <tr>
+          <td><strong>Full Cluster</strong><br><span style="font-size:11px;color:var(--muted)">Scale later</span></td>
+          <td>4× RTX 4090 (via PCIe riser)<br><small style="color:var(--muted)">Multi-GPU training</small></td>
+          <td class="vram">4×24GB = 96GB</td>
+          <td>Full Llama 3 7B pre-training experiments, multi-GPU distributed training</td>
+          <td class="cost">~$8,000</td>
+          <td><span class="tag red">Phase 3+ only</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box" style="margin-top:24px;">
+      <strong>Minimum viable setup to start TODAY:</strong> Every team member installs Python + VSCode + Jupyter. One person spins up a Google Colab Pro+ account. You can begin Phases 1 and 2 entirely on free/cheap cloud. Spend <strong>zero dollars on hardware until you've completed the 4-week sprint.</strong>
+    </div>
+  </section>
+
+  <!-- PHASES -->
+  <section>
+    <div class="section-tag">// 05 — Step-by-Step Execution</div>
+    <h2>The 4-Phase Build Plan</h2>
+    <p class="section-intro">Each phase has a clear input, process, and deliverable. No phase begins until the previous one's milestone is verified by the full team.</p>
+
+    <!-- Phase 1 -->
+    <div class="phase-block p1">
+      <div class="phase-header">
+        <div class="phase-num">01</div>
+        <div class="phase-title-block">
+          <h3>Data Acquisition & Tokenization</h3>
+          <div class="phase-duration">Weeks 5–8 · Data Team + ML Engineer</div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-steps">
+          <h4>Execution Steps</h4>
+          <div class="step-item">
+            <div class="step-dot">1</div>
+            <div class="step-content">
+              <strong>Define your domain</strong>
+              <span>Decide: Is CODE_X a general assistant, coding model, or domain-specific? This decision governs all data collection. Write a one-page "Data Manifesto" as a team.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">2</div>
+            <div class="step-content">
+              <strong>Collect raw data</strong>
+              <span>Sources: The Pile (800GB, general), RedPajama, SlimPajama, your own curated domain docs. For fine-tuning, build 10K–50K instruction pairs in JSON format.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">3</div>
+            <div class="step-content">
+              <strong>Clean & deduplicate</strong>
+              <span>Use MinHashLSH for deduplication. Remove HTML, fix encoding, normalize whitespace. Run quality filters: perplexity filtering with a small KenLM model.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">4</div>
+            <div class="step-content">
+              <strong>Tokenize your dataset</strong>
+              <span>Use Mistral's official tokenizer (tiktoken or SentencePiece). Output: a .bin file of token IDs. Count your total token budget. Target: 500M–1B tokens for SFT.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">5</div>
+            <div class="step-content">
+              <strong>Format instruction data</strong>
+              <span>Structure all fine-tuning data as: {"instruction": "...", "input": "...", "output": "..."}. Use Alpaca or ShareGPT format. Run a data audit — read 200 samples manually.</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-output">
+          <h4>Tools & Resources</h4>
+          <div class="output-item"><div class="out-label">Data Sources</div><div class="out-value"><a href="https://pile.eleuther.ai/" style="color:var(--accent)">The Pile (EleutherAI)</a>, <a href="https://huggingface.co/datasets/togethercomputer/RedPajama-Data-1T" style="color:var(--accent)">RedPajama HuggingFace</a></div></div>
+          <div class="output-item"><div class="out-label">Tokenizer</div><div class="out-value"><a href="https://github.com/openai/tiktoken" style="color:var(--accent)">tiktoken (OpenAI)</a>, <a href="https://github.com/google/sentencepiece" style="color:var(--accent)">SentencePiece (Google)</a></div></div>
+          <div class="output-item"><div class="out-label">Data Formatting</div><div class="out-value"><a href="https://github.com/tatsu-lab/stanford_alpaca" style="color:var(--accent)">Stanford Alpaca format</a>, <a href="https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered" style="color:var(--accent)">ShareGPT format</a></div></div>
+          <div class="output-item"><div class="out-label">Processing Tools</div><div class="out-value"><a href="https://github.com/EleutherAI/the-pile" style="color:var(--accent)">lm-dataformat</a>, <a href="https://github.com/bigscience-workshop/data-tooling" style="color:var(--accent)">BigScience data tooling</a></div></div>
+          <div class="output-item"><div class="out-label">Milestone ✓</div><div class="out-value" style="color:var(--accent4)">Clean dataset in HuggingFace datasets format, tokenized and ready to feed to model. Minimum 50K instruction pairs.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase-block p2">
+      <div class="phase-header">
+        <div class="phase-num">02</div>
+        <div class="phase-title-block">
+          <h3>Architecture Setup — The Brain Construction</h3>
+          <div class="phase-duration">Weeks 9–12 · ML Engineer + Architecture Lead</div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-steps">
+          <h4>Execution Steps</h4>
+          <div class="step-item">
+            <div class="step-dot">1</div>
+            <div class="step-content">
+              <strong>Study NanoGPT end-to-end</strong>
+              <span>Every team member reads model.py in NanoGPT. Run it locally. Modify the config. Watch Karpathy's "Let's build GPT from scratch" video as a team.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">2</div>
+            <div class="step-content">
+              <strong>Set up Mistral 7B base</strong>
+              <span>Download Mistral 7B from HuggingFace. Load it in 4-bit quantization using bitsandbytes. Verify it runs and generates text on your GPU setup.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">3</div>
+            <div class="step-content">
+              <strong>Configure QLoRA adapters</strong>
+              <span>Set rank r=16, alpha=32. Target modules: q_proj, v_proj. This adds ~20M trainable parameters to a 7B frozen model. This is your CODE_X modification layer.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">4</div>
+            <div class="step-content">
+              <strong>Build the training config</strong>
+              <span>Define: max_seq_length=2048, batch_size=4, gradient_accumulation=8, learning_rate=2e-4, scheduler=cosine. Use TRL's SFTTrainer for the training loop.</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-output">
+          <h4>Tools & Resources</h4>
+          <div class="output-item"><div class="out-label">Core Framework</div><div class="out-value"><a href="https://github.com/huggingface/transformers" style="color:var(--accent)">HuggingFace Transformers</a>, <a href="https://github.com/huggingface/peft" style="color:var(--accent)">PEFT library</a></div></div>
+          <div class="output-item"><div class="out-label">Quantization</div><div class="out-value"><a href="https://github.com/TimDettmers/bitsandbytes" style="color:var(--accent)">bitsandbytes (4-bit QLoRA)</a></div></div>
+          <div class="output-item"><div class="out-label">Training Loop</div><div class="out-value"><a href="https://github.com/huggingface/trl" style="color:var(--accent)">TRL — SFTTrainer</a>, <a href="https://github.com/unslothai/unsloth" style="color:var(--accent)">Unsloth (2x speed)</a></div></div>
+          <div class="output-item"><div class="out-label">Experiment Tracking</div><div class="out-value"><a href="https://wandb.ai/" style="color:var(--accent)">Weights & Biases (free tier)</a></div></div>
+          <div class="output-item"><div class="out-label">Milestone ✓</div><div class="out-value" style="color:var(--accent4)">A training script that loads Mistral 7B in 4-bit, attaches LoRA adapters, and runs a forward pass without errors. Log loss must decrease over 100 steps.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase-block p3">
+      <div class="phase-header">
+        <div class="phase-num">03</div>
+        <div class="phase-title-block">
+          <h3>Fine-Tuning — Training CODE_X</h3>
+          <div class="phase-duration">Weeks 13–16 · Full Team, GPU-heavy</div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-steps">
+          <h4>Execution Steps</h4>
+          <div class="step-item">
+            <div class="step-dot">1</div>
+            <div class="step-content">
+              <strong>Run a smoke test (1% of data)</strong>
+              <span>Before full training, run on 500 samples for 3 epochs. Verify loss decreases, no NaN errors, GPU memory stable. Time this run to project total training time.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">2</div>
+            <div class="step-content">
+              <strong>Full SFT run on RunPod A100</strong>
+              <span>Spin up RunPod A100 80GB. Expected: 2–8 hours for 50K samples, 3 epochs. Cost: ~$15–30 per full run. Use tmux to keep session alive.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">3</div>
+            <div class="step-content">
+              <strong>Monitor loss curves live</strong>
+              <span>Watch W&B dashboard. Training loss should decrease smoothly. Validation loss should track it. If val loss diverges: reduce learning rate or add more data.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">4</div>
+            <div class="step-content">
+              <strong>Merge LoRA adapters</strong>
+              <span>After training, merge the LoRA weights back into the base model using peft.merge_and_unload(). Save the merged model as a full 16-bit or 8-bit checkpoint.</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-output">
+          <h4>Training Resources</h4>
+          <div class="output-item"><div class="out-label">Cloud GPUs</div><div class="out-value"><a href="https://runpod.io/" style="color:var(--accent)">RunPod.io</a>, <a href="https://lambdalabs.com/service/gpu-cloud" style="color:var(--accent)">Lambda Labs GPU Cloud</a></div></div>
+          <div class="output-item"><div class="out-label">Fine-tuning Guide</div><div class="out-value"><a href="https://github.com/artidoro/qlora" style="color:var(--accent)">QLoRA paper + code</a>, <a href="https://mlabonne.github.io/blog/posts/2023-09-19-Mistral.html" style="color:var(--accent)">Mistral fine-tune guide (mlabonne)</a></div></div>
+          <div class="output-item"><div class="out-label">Reference Notebooks</div><div class="out-value"><a href="https://colab.research.google.com/drive/1Zmaceu65d7w4Tcd-cfnZRb6k_Tcv2b8g" style="color:var(--accent)">QLoRA Colab notebook (public)</a></div></div>
+          <div class="output-item"><div class="out-label">Milestone ✓</div><div class="out-value" style="color:var(--accent4)">A merged model checkpoint that generates coherent, domain-appropriate responses. Human eval: 3 team members rate 50 outputs. Target ≥70% "acceptable" rating.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase-block p4">
+      <div class="phase-header">
+        <div class="phase-num">04</div>
+        <div class="phase-title-block">
+          <h3>Evaluation & Deployment</h3>
+          <div class="phase-duration">Weeks 17–20 · DevOps + Full Team</div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-steps">
+          <h4>Execution Steps</h4>
+          <div class="step-item">
+            <div class="step-dot">1</div>
+            <div class="step-content">
+              <strong>Automated evaluation</strong>
+              <span>Run EleutherAI's lm-evaluation-harness benchmarks. Key benchmarks: HellaSwag, MMLU, TruthfulQA. Compare your fine-tuned model vs the base Mistral on your domain tasks.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">2</div>
+            <div class="step-content">
+              <strong>Quantize for deployment</strong>
+              <span>Use llama.cpp to convert to GGUF format and quantize to Q4_K_M (4-bit). This reduces a 7B model from ~14GB to ~4GB while retaining ~95% of quality.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">3</div>
+            <div class="step-content">
+              <strong>Deploy with Ollama locally</strong>
+              <span>Install Ollama, create a Modelfile pointing to your GGUF. Run `ollama run codex`. All 7 team members can now query CODE_X from their laptops via REST API.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">4</div>
+            <div class="step-content">
+              <strong>Build a simple UI</strong>
+              <span>Use Gradio or Streamlit to wrap Ollama's API in a chat interface. 2-hour project. Share internally. Collect feedback for the next fine-tuning iteration.</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-output">
+          <h4>Deployment Tools</h4>
+          <div class="output-item"><div class="out-label">Evaluation</div><div class="out-value"><a href="https://github.com/EleutherAI/lm-evaluation-harness" style="color:var(--accent)">EleutherAI lm-eval-harness</a></div></div>
+          <div class="output-item"><div class="out-label">Quantization</div><div class="out-value"><a href="https://github.com/ggerganov/llama.cpp" style="color:var(--accent)">llama.cpp (GGUF/GGML)</a></div></div>
+          <div class="output-item"><div class="out-label">Local Serving</div><div class="out-value"><a href="https://github.com/ollama/ollama" style="color:var(--accent)">Ollama</a>, <a href="https://github.com/oobabooga/text-generation-webui" style="color:var(--accent)">text-generation-webui</a></div></div>
+          <div class="output-item"><div class="out-label">UI</div><div class="out-value"><a href="https://gradio.app/" style="color:var(--accent)">Gradio</a>, <a href="https://streamlit.io/" style="color:var(--accent)">Streamlit</a></div></div>
+          <div class="output-item"><div class="out-label">Milestone ✓</div><div class="out-value" style="color:var(--accent4)">CODE_X running locally via Ollama. Every team member can query it from their browser. A benchmark score card exists comparing to GPT-3.5 on your domain tasks.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM ASSIGNMENTS -->
+  <section>
+    <div class="section-tag">// 06 — Team Role Distribution</div>
+    <h2>7-Person Team Structure</h2>
+    <p class="section-intro">Each role owns a domain. All 7 do the 4-week sprint together. After Week 4, roles diverge. Every member has a specific GitHub repository responsibility.</p>
+
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="member-id">MEMBER 01</div>
+        <div class="member-role">ML Lead / Architect</div>
+        <div class="member-focus">Owns the model architecture & training pipeline</div>
+        <ul class="member-tasks">
+          <li>Own the training script end-to-end</li>
+          <li>Configure QLoRA hyperparameters</li>
+          <li>Monitor W&B training runs</li>
+          <li>Decide when to stop/restart training</li>
+        </ul>
+        <div class="resource-links">
+          <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" class="resource-link" target="_blank">Karpathy: Build GPT from scratch</a>
+          <a href="https://github.com/artidoro/qlora" class="resource-link" target="_blank">QLoRA paper & reference code</a>
+          <a href="https://github.com/unslothai/unsloth" class="resource-link" target="_blank">Unsloth fine-tuning framework</a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="member-id">MEMBER 02</div>
+        <div class="member-role">Data Engineer</div>
+        <div class="member-focus">Owns the entire data pipeline</div>
+        <ul class="member-tasks">
+          <li>Source, download, and clean datasets</li>
+          <li>Build deduplication pipeline</li>
+          <li>Format instruction pairs (Alpaca/ShareGPT)</li>
+          <li>Maintain dataset versioning on HuggingFace Hub</li>
+        </ul>
+        <div class="resource-links">
+          <a href="https://huggingface.co/docs/datasets/" class="resource-link" target="_blank">HuggingFace Datasets docs</a>
+          <a href="https://pile.eleuther.ai/" class="resource-link" target="_blank">The Pile — EleutherAI</a>
+          <a href="https://github.com/bigscience-workshop/data-tooling" class="resource-link" target="_blank">BigScience data tooling</a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="member-id">MEMBER 03</div>
+        <div class="member-role">Infrastructure / DevOps</div>
+        <div class="member-focus">Owns compute, environments, deployments</div>
+        <ul class="member-tasks">
+          <li>Manage RunPod / Lambda Labs instances</li>
+          <li>Set up shared GPU machine with SSH access</li>
+          <li>Build Docker containers for reproducibility</li>
+          <li>Deploy Ollama for team-wide local inference</li>
+        </ul>
+        <div class="resource-links">
+          <a href="https://runpod.io/docs" class="resource-link" target="_blank">RunPod documentation</a>
+          <a href="https://github.com/ollama/ollama" class="resource-link" target="_blank">Ollama setup guide</a>
+          <a href="https://docs.docker.com/get-started/" class="resource-link" target="_blank">Docker for ML environments</a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="member-id">MEMBER 04</div>
+        <div class="member-role">Evaluation Specialist</div>
+        <div class="member-focus">Owns benchmarks, evals, and quality gates</div>
+        <ul class="member-tasks">
+          <li>Set up lm-evaluation-harness</li>
+          <li>Build human eval scoring sheets</li>
+          <li>Track model versions and score deltas</li>
+          <li>Write the "Model Card" for each checkpoint</li>
+        </ul>
+        <div class="resource-links">
+          <a href="https://github.com/EleutherAI/lm-evaluation-harness" class="resource-link" target="_blank">lm-evaluation-harness</a>
+          <a href="https://huggingface.co/docs/hub/model-cards" class="resource-link" target="_blank">HuggingFace Model Cards guide</a>
+          <a href="https://crfm.stanford.edu/helm/latest/" class="resource-link" target="_blank">Stanford HELM benchmark</a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="member-id">MEMBER 05</div>
+        <div class="member-role">Product / Prompt Engineer</div>
+        <div class="member-focus">Owns the user-facing layer and prompt strategy</div>
+        <ul class="member-tasks">
+          <li>Define CODE_X's system prompt and persona</li>
+          <li>Build the Gradio/Streamlit demo UI</li>
+          <li>Write the instruction dataset requirements spec</li>
+          <li>Collect user feedback for next training iteration</li>
+        </ul>
+        <div class="resource-links">
+          <a href="https://www.promptingguide.ai/" class="resource-link" target="_blank">Prompt Engineering Guide</a>
+          <a href="https://gradio.app/docs/" class="resource-link" target="_blank">Gradio documentation</a>
+          <a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" class="resource-link" target="_blank">Anthropic Prompting Docs</a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="member-id">MEMBER 06</div>
+        <div class="member-role">Research Lead</div>
+        <div class="member-focus">Tracks the SOTA and finds shortcuts</div>
+        <ul class="member-tasks">
+          <li>Monitor arXiv weekly for new techniques</li>
+          <li>Evaluate new tools (Unsloth, Axolotl, etc.)</li>
+          <li>Synthesize research into 1-page team briefs</li>
+          <li>Own the "next model version" planning doc</li>
+        </ul>
+        <div class="resource-links">
+          <a href="https://arxiv.org/list/cs.LG/recent" class="resource-link" target="_blank">arXiv ML papers (daily)</a>
+          <a href="https://paperswithcode.com/" class="resource-link" target="_blank">Papers With Code</a>
+          <a href="https://github.com/OpenAccess-AI-Collective/axolotl" class="resource-link" target="_blank">Axolotl fine-tuning framework</a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="member-id">MEMBER 07</div>
+        <div class="member-role">Project Manager / Scribe</div>
+        <div class="member-focus">Owns execution, documentation, and team velocity</div>
+        <ul class="member-tasks">
+          <li>Run weekly sprints (Notion or Linear)</li>
+          <li>Document every experiment with outcomes</li>
+          <li>Maintain the team's GitHub wiki</li>
+          <li>Track budget (RunPod spend, API costs)</li>
+        </ul>
+        <div class="resource-links">
+          <a href="https://www.notion.so/templates/ai-research-wiki" class="resource-link" target="_blank">Notion Research Wiki Template</a>
+          <a href="https://docs.github.com/en/communities/documenting-your-project-with-wikis" class="resource-link" target="_blank">GitHub Wiki documentation</a>
+          <a href="https://wandb.ai/site/experiment-tracking" class="resource-link" target="_blank">W&B experiment tracking</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAILURE PREVENTION -->
+  <section>
+    <div class="section-tag">// 07 — Failure Prevention Clause</div>
+    <h2>The 3 Ways Teams Like Yours Fail</h2>
+    <p class="section-intro">These are not theoretical risks. These are the exact failure modes that have killed >80% of ambitious ML projects by non-technical founding teams. Read this section first.</p>
+
+    <div class="failure-grid">
+      <div class="failure-card">
+        <div class="failure-num">01</div>
+        <div class="failure-title">Scope Inflation</div>
+        <p class="failure-desc">Teams start wanting to "build GPT-4" and six months in have nothing working. Every week the scope grows: "let's add vision, let's add voice, let's pre-train from scratch." You never ship anything because the goalposts keep moving.</p>
+        <div class="protocol">
+          <div class="protocol-label">⬡ Prevention Protocol</div>
+          <p>Lock your scope in writing on Day 1: "CODE_X v1 = a fine-tuned Mistral 7B for [specific domain] that can answer [specific question types]." Post it on Slack. Any scope change requires unanimous vote AND you must cut a different feature. No exceptions.</p>
+        </div>
+      </div>
+      <div class="failure-card">
+        <div class="failure-title">Bad Data Pipelines</div>
+        <div class="failure-num">02</div>
+        <p class="failure-desc">The model trains fine, but outputs are incoherent, repetitive, or off-domain. Root cause: dirty data, wrong format, or insufficient curation. 90% of "the model is bad" problems are actually data problems. Teams blame the architecture and retrain endlessly.</p>
+        <div class="protocol">
+          <div class="protocol-label">⬡ Prevention Protocol</div>
+          <p>Before any training run: Member 07 must manually read 200 random training samples aloud in a team meeting. If more than 10% of samples seem wrong, useless, or confusing — stop, fix the data, re-audit. Never train on data you haven't read yourself.</p>
+        </div>
+      </div>
+      <div class="failure-card">
+        <div class="failure-title">No Evaluation System</div>
+        <div class="failure-num">03</div>
+        <p class="failure-desc">Training loss goes down — team celebrates — ships the model — it produces garbage for actual users. Without a rigorous evaluation framework before you train, you can't tell if version 2 is better or worse than version 1. Teams spiral in guesswork.</p>
+        <div class="protocol">
+          <div class="protocol-label">⬡ Prevention Protocol</div>
+          <p>Member 04 builds the evaluation suite BEFORE the first training run. Create a "golden test set" of 100 prompts with expected answer quality. Score every model version on this same test set. A model only "ships" if it beats the previous checkpoint on ≥60% of test prompts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MILESTONE TIMELINE -->
+  <section>
+    <div class="section-tag">// 08 — Master Milestone Map</div>
+    <h2>20-Week Timeline</h2>
+
+    <div class="timeline">
+      <div class="milestone">
+        <div class="ms-week">Weeks 1–4</div>
+        <div class="ms-title">Sprint to Syntax Complete</div>
+        <div class="ms-desc">All 7 members can write a PyTorch training loop from memory. Every person has fine-tuned a tiny GPT on Shakespeare using NanoGPT.</div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Week 5</div>
+        <div class="ms-title">Data Manifesto Signed</div>
+        <div class="ms-desc">Domain defined, data sources identified, Member 02's pipeline repo created. No training starts without this.</div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Weeks 6–8</div>
+        <div class="ms-title">Dataset v1 Ready</div>
+        <div class="ms-desc">50K+ clean instruction pairs. Tokenized. Uploaded to HuggingFace Hub. Manually audited. Member 04's eval golden set also complete.</div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Weeks 9–12</div>
+        <div class="ms-title">Architecture Verified</div>
+        <div class="ms-desc">Mistral 7B + QLoRA loads without OOM errors. Forward pass runs. Loss decreases on 100-step smoke test. Training script is production-ready.</div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Weeks 13–16</div>
+        <div class="ms-title">CODE_X v1 Trained</div>
+        <div class="ms-desc">First full fine-tuning run complete. Model merged. Evaluated against golden set. Score card published. Decision: ship or iterate?</div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Weeks 17–18</div>
+        <div class="ms-title">Local Deployment Live</div>
+        <div class="ms-desc">GGUF-quantized model running via Ollama on every team member's machine. REST API available. Internal demo recorded.</div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Weeks 19–20</div>
+        <div class="ms-title">CODE_X v1 Shipped</div>
+        <div class="ms-desc">Gradio/Streamlit UI live. Benchmark report published. Retrospective held. CODE_X v2 roadmap drafted based on user feedback.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MASTER RESOURCE INDEX -->
+  <section>
+    <div class="section-tag">// 09 — Master Resource Index</div>
+    <h2>All Links, One Place</h2>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;">
+      <div>
+        <h3 style="margin-bottom:16px;font-size:15px;">📚 Learning & Courses</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <a href="https://www.fast.ai/" class="resource-link" target="_blank">fast.ai — Practical Deep Learning (free)</a>
+          <a href="https://karpathy.ai/zero-to-hero.html" class="resource-link" target="_blank">Karpathy — Neural Nets: Zero to Hero</a>
+          <a href="https://d2l.ai/" class="resource-link" target="_blank">Dive Into Deep Learning (d2l.ai)</a>
+          <a href="https://huggingface.co/learn/nlp-course" class="resource-link" target="_blank">HuggingFace NLP Course (free)</a>
+          <a href="https://cs231n.stanford.edu/" class="resource-link" target="_blank">Stanford CS231n (free lectures)</a>
+          <a href="https://www.deeplearning.ai/courses/" class="resource-link" target="_blank">DeepLearning.ai (Andrew Ng)</a>
+          <a href="https://pytorch.org/tutorials/" class="resource-link" target="_blank">Official PyTorch Tutorials</a>
+          <a href="https://jalammar.github.io/" class="resource-link" target="_blank">Jay Alammar — Visual ML Guides</a>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px;font-size:15px;">🛠 Tools & Frameworks</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <a href="https://github.com/huggingface/transformers" class="resource-link" target="_blank">HuggingFace Transformers</a>
+          <a href="https://github.com/huggingface/peft" class="resource-link" target="_blank">PEFT — Parameter Efficient Fine-Tuning</a>
+          <a href="https://github.com/huggingface/trl" class="resource-link" target="_blank">TRL — SFT/RLHF Training</a>
+          <a href="https://github.com/unslothai/unsloth" class="resource-link" target="_blank">Unsloth — 2x Faster Fine-Tuning</a>
+          <a href="https://github.com/OpenAccess-AI-Collective/axolotl" class="resource-link" target="_blank">Axolotl — Fine-Tuning Orchestration</a>
+          <a href="https://github.com/ggerganov/llama.cpp" class="resource-link" target="_blank">llama.cpp — Local Inference</a>
+          <a href="https://github.com/ollama/ollama" class="resource-link" target="_blank">Ollama — Local Model Serving</a>
+          <a href="https://wandb.ai/" class="resource-link" target="_blank">Weights & Biases — Experiment Tracking</a>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px;font-size:15px;">📦 Models & Data</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <a href="https://huggingface.co/mistralai/Mistral-7B-v0.1" class="resource-link" target="_blank">Mistral 7B (HuggingFace Hub)</a>
+          <a href="https://huggingface.co/meta-llama/Meta-Llama-3.2-3B" class="resource-link" target="_blank">Llama 3.2 3B (HuggingFace Hub)</a>
+          <a href="https://github.com/karpathy/nanoGPT" class="resource-link" target="_blank">NanoGPT — Study Blueprint</a>
+          <a href="https://huggingface.co/datasets/tatsu-lab/alpaca" class="resource-link" target="_blank">Stanford Alpaca Dataset</a>
+          <a href="https://huggingface.co/datasets/Open-Orca/OpenOrca" class="resource-link" target="_blank">OpenOrca — High Quality Instructions</a>
+          <a href="https://pile.eleuther.ai/" class="resource-link" target="_blank">The Pile — Raw Pre-training Data</a>
+          <a href="https://huggingface.co/datasets/togethercomputer/RedPajama-Data-1T" class="resource-link" target="_blank">RedPajama — 1T Token Dataset</a>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px;font-size:15px;">⚡ Compute & Infra</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <a href="https://runpod.io/" class="resource-link" target="_blank">RunPod.io — GPU Cloud Rental</a>
+          <a href="https://lambdalabs.com/service/gpu-cloud" class="resource-link" target="_blank">Lambda Labs — GPU Cloud</a>
+          <a href="https://colab.research.google.com/" class="resource-link" target="_blank">Google Colab — Free Tier</a>
+          <a href="https://github.com/TimDettmers/bitsandbytes" class="resource-link" target="_blank">bitsandbytes — 4-bit Quantization</a>
+          <a href="https://github.com/EleutherAI/lm-evaluation-harness" class="resource-link" target="_blank">lm-eval-harness — Benchmarks</a>
+          <a href="https://gradio.app/" class="resource-link" target="_blank">Gradio — Demo UI Builder</a>
+          <a href="https://streamlit.io/" class="resource-link" target="_blank">Streamlit — App Framework</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="container">
+    <p><strong>CODE_X</strong> — Build Roadmap v1.0 &nbsp;·&nbsp; Generated for 7-person founding team &nbsp;·&nbsp; Principal AI Research Framework</p>
+    <p style="margin-top:8px;color:#334155;">This document is a living specification. Update it at every phase milestone.</p>
+  </div>
+</footer>
+
+</body>
+</html>
